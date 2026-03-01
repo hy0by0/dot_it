@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -6,74 +6,99 @@ using static UnityEngine.GraphicsBuffer;
 
 public class EdgeLine : MonoBehaviour
 {
-    public bool tongueFlag = false; //ã‚ªL‚Ñ‚Ä‚¢‚­‚©‚Ç‚¤‚©‚Ìƒtƒ‰ƒO
-    public bool backFlag = false; //ã‚ªk‚ñ‚Å‚¢‚­‚©‚Ç‚¤‚©‚Ìƒtƒ‰ƒO
-    public GameObject StartPos; //L‚Ñ‚Í‚¶‚ß‚Ì‹N“_‚ÌˆÊ’u
-    public float speed = 4.0f; //ã‚ªL‚Ñ‚Ä‚¢‚­ƒXƒs[ƒhig‚í‚È‚¢‚©‚àHj
-    public float backSpeed = 20.0f; //ã‚ª–ß‚éƒXƒs[ƒhig‚í‚È‚¢‚©‚àHj
-    public float arriveThreshold = 0.1f; // Œë·‹zû—pBŒ³‚ÌˆÊ’u‚Æ‚Ì‹——£‚ª‚±‚Ì’lˆÈ‰º‚É‚È‚ê‚ÎA–ß‚Á‚½‚±‚Æ‚É‚·‚éB
+    public bool stay = true; //å‹•ã„ã¦ã„ãªã„çŠ¶æ…‹ã‹
+    public bool punch = false;
+    public bool reflectCheck = false;
+    public GameObject StartPos; //ä¼¸ã³ã¯ã˜ã‚ã®èµ·ç‚¹ã®ä½ç½®
+    public float speed = 4.0f; //ä¼¸ã³ã¦ã„ãã‚¹ãƒ”ãƒ¼ãƒ‰ï¼ˆä½¿ã‚ãªã„ã‹ã‚‚ï¼Ÿï¼‰
+    public float backSpeed = 20.0f; //æˆ»ã‚‹ã‚¹ãƒ”ãƒ¼ãƒ‰ï¼ˆä½¿ã‚ãªã„ã‹ã‚‚ï¼Ÿï¼‰
+    private float intervalTime = 0.3f;
+    private float intervalTimeCounter = 0.0f;
+    public float arriveThreshold = 0.1f; // èª¤å·®å¸åç”¨ã€‚å…ƒã®ä½ç½®ã¨ã®è·é›¢ãŒã“ã®å€¤ä»¥ä¸‹ã«ãªã‚Œã°ã€æˆ»ã£ãŸã“ã¨ã«ã™ã‚‹ã€‚
     Rigidbody2D rbody;
 
     // Start is called before the first frame update
     void Start()
     {
         rbody = this.GetComponent<Rigidbody2D>();
-        tongueFlag = false;
-        backFlag = false;
+        reflectCheck = false;
     }
 
     // Update is called once per frame
     void Update()
     {
-        //ƒL[“ü—Í‚É‚æ‚éó‘Ô‚Ì”½‰f
-        if (Input.GetMouseButtonDown(0))
-        {
-            tongueFlag = true;
-            backFlag = false;
-        }
-        else if (Input.GetMouseButtonUp(0))
-        {
-            tongueFlag = false;
-            backFlag = true;
-        }
-
-        if (tongueFlag) //ã‚ªL‚Ñ‚Ä‚¢‚­‚Æ‚«
-        {
-            Vector2 vec = transform.up * speed;
-            rbody.velocity = vec; //ˆÚ“®‚Ì”½‰f
-        }
-        else if(backFlag) //ã‚ªk‚ñ‚Å‚¢‚­‚Æ‚«
-        {
-            //rbody.velocity = Vector2.zero;  // Rigidbody‚ÌˆÚ“®‚ğ~‚ß‚éiMoveTowards‚ÍTransform‘€ìj
-            //transform.position = Vector2.MoveTowards(transform.position, new Vector3(0f, 0f, 0f), 20 * Time.deltaTime);
-
-            //‚P‚Â‘O‚Ì’¸“_or‹N“_‚Ö–ß‚Á‚Ä‚¢‚­‚æ‚¤‚É‚·‚éi‚»‚Ì‚Ü‚ÜÄ“xL‚Ñ‚é‚±‚Æ‚à‚Å‚«‚é‚æ‚¤‚Éj
-            rbody.velocity = -transform.up * backSpeed;
-            //Vector2 toStart = ((Vector2)StartPos.transform.position - rbody.position).normalized; //–ß‚é•ûŒüƒxƒNƒgƒ‹‚ğŒvZ
-            //rbody.velocity = toStart * backSpeed;//Œ³‚ÌˆÊ’u‚Ö–ß‚ç‚¹‚é
-
-            //Œ³‚ÌˆÊ’u‚Æ‚Ì‹——£‚ğŒ©‚ÄA–ß‚èØ‚Á‚½‚©‚Ç‚¤‚©‚ğŒ©‚éB
-            //float distance = Vector2.Distance(rbody.position, StartPos.transform.position);
-            //if (distance < arriveThreshold)
-            //{
-                // –ß‚èŠ®—¹
-                //Debug.Log("‹A‘îŠ®—¹");
-            //    backFlag = false;
-            //    transform.position = StartPos.transform.position;
-            //    rbody.velocity = Vector2.zero;
-            //}
-            
-        }
-        else //ã‚ª‹N“_‚Ök‚İØ‚Á‚Ä‚¢‚é‚Æ‚«AL‚Î‚µ‚Ä‚¢‚È‚¢‚Æ‚«
+        if (stay)
         {
             this.transform.position = StartPos.transform.position;
             rbody.velocity = Vector2.zero;
-            // ƒ}ƒEƒX‚Ì•ûŒü‚ÖŒü‚«‚ğ’Ç‚³‚¹‚é
-            var pos = Camera.main.WorldToScreenPoint(this.transform.localPosition);
-            var rotation = Quaternion.LookRotation(Vector3.forward, Input.mousePosition - pos);
-            transform.localRotation = rotation;
+            // ãƒã‚¦ã‚¹ã®æ–¹å‘ã¸å‘ãã‚’è¿½éšã•ã›ã‚‹
+            //var pos = Camera.main.WorldToScreenPoint(this.transform.localPosition);
+            //var rotation = Quaternion.LookRotation(Vector3.forward, Input.mousePosition - pos);
+            //transform.localRotation = rotation;
+            transform.localRotation = StartPos.transform.rotation;
+        }
+        else if(punch)
+        {
+            rbody.velocity = transform.up * speed; //ç§»å‹•ã®åæ˜ 
+        }
+        else
+        {
+            rbody.velocity = -transform.up * backSpeed;
         }
 
-        
+        if (intervalTimeCounter > 0)
+        {
+            intervalTimeCounter -= Time.deltaTime;
+        }
+        //ã‚­ãƒ¼å…¥åŠ›ã«ã‚ˆã‚‹çŠ¶æ…‹ã®åæ˜ 
+        //if (Input.GetMouseButtonDown(0))
+        //{
+        //    tongueFlag = true;
+        //    backFlag = false;
+        //}
+        //else if (Input.GetMouseButtonUp(0))
+        //{
+        //    tongueFlag = false;
+        //    backFlag = true;
+        //}
+
+
     }
+
+    public void MovePunch(bool forward)
+    {
+        if (forward) //ä¼¸ã°ã—ã¦ã„ã„ãå ´åˆ
+        {
+            stay = false;
+            punch = true;
+        }
+        else //ç¸®ã‚ã‚‹å ´åˆ
+        {
+            punch = false;
+            stay = false;
+        }
+            
+    }
+
+
+    //èµ·ç‚¹ã¸ç¸®ã¿åˆ‡ã£ã¦ã„ã‚‹ã¨ãã€ä¼¸ã°ã—ã¦ã„ãªã„ã¨ãã«å‘¼ã³å‡ºã™åˆæœŸåŒ–é–¢æ•°
+    public void ResetState()
+    {
+        stay = true;
+        //Debug.Log("å®šä½ç½®ã¸");
+    }
+
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        Debug.Log("ãªã‚“ã‹æ„ŸçŸ¥ï¼");
+        if (collision.gameObject.tag == "Wall" && punch)
+        {
+            Debug.Log("å£æ„ŸçŸ¥ï¼");
+            transform.up = Vector2.Reflect(transform.up, collision.contacts[0].normal).normalized;
+            intervalTimeCounter = intervalTime;
+            reflectCheck = true;
+        }
+    }
+
 }

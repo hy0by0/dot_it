@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
-    public GameObject scoreText; // TextƒIƒuƒWƒFƒNƒg
-    public float resultScore = 0; // ƒXƒRƒA•Ï”
+    public GameObject scoreText; // Textã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
+    public float resultScore = 0; // ã‚¹ã‚³ã‚¢å¤‰æ•°
     
     // Start is called before the first frame update
     void Start()
@@ -18,9 +18,12 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        // ƒIƒuƒWƒFƒNƒg‚©‚çTextƒRƒ“ƒ|[ƒlƒ“ƒg‚ğæ“¾
+        //ãƒªãƒˆãƒ©ã‚¤å‡¦ç†
+        if (Input.GetKey(KeyCode.R)) SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+
+        // ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‹ã‚‰Textã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’å–å¾—
         Text score_text = scoreText.GetComponent<Text>();
-        // ƒeƒLƒXƒg‚Ì•\¦‚ğ“ü‚ê‘Ö‚¦‚é
+        // ãƒ†ã‚­ã‚¹ãƒˆã®è¡¨ç¤ºã‚’å…¥ã‚Œæ›¿ãˆã‚‹
         score_text.text = "Score:" + resultScore;
 
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");

@@ -1,23 +1,23 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using static TreeEditor.TreeGroup;
 
 public class PlayerController : MonoBehaviour
 {
-    public EdgeLine edgeLine; //‚¢‚ç‚È‚¢‚©‚àB‚¸‚Á‚Æ“®‚¯‚é‚È‚ç
-    public float speed = 8.0f; //ƒŒ[ƒU[‚ğŒ‚‚Á‚Ä‚¢‚éŠÔ‚ÌˆÚ“®‘¬“x
-    public float speed_quick = 9.0f; //ƒŒ[ƒU[‚ğŒ‚‚½‚È‚¢‚Æ‚«‚ÌˆÚ“®‘¬“x
-    public float jumpForce = 10.0f; //‚¢‚ç‚È‚¢‚©‚à
+    public EdgeLine edgeLine; //ã„ã‚‰ãªã„ã‹ã‚‚ã€‚ãšã£ã¨å‹•ã‘ã‚‹ãªã‚‰
+    public float speed = 8.0f; //ãƒ¬ãƒ¼ã‚¶ãƒ¼ã‚’æ’ƒã£ã¦ã„ã‚‹é–“ã®ç§»å‹•é€Ÿåº¦
+    public float speed_quick = 9.0f; //ãƒ¬ãƒ¼ã‚¶ãƒ¼ã‚’æ’ƒãŸãªã„ã¨ãã®ç§»å‹•é€Ÿåº¦
+    public float jumpForce = 10.0f; //ã„ã‚‰ãªã„ã‹ã‚‚
 
-    public float score = 0.0f; //scoreŠl“¾—p•Ï”
+    public float score = 0.0f; //scoreç²å¾—ç”¨å¤‰æ•°
     float axisX = 0.0f;
     float axisY = 0.0f;
-    public string direction = "right"; //ˆê‰Œü‚«æ“¾‚·‚é‚½‚ß‚Ì•Ï”
+    public string direction = "right"; //ä¸€å¿œå‘ãå–å¾—ã™ã‚‹ãŸã‚ã®å¤‰æ•°
     public bool jumpFlag = false;
-    float Scale_X; //Œü‚«•ÏX—p‚Ì‘å‚«‚³‚w•ûŒü‚Ì•Ï”
+    float Scale_X; //å‘ãå¤‰æ›´ç”¨ã®å¤§ãã•ï¼¸æ–¹å‘ã®å¤‰æ•°
 
-    public LaserStarter lazerStarter;//LaserStarter‚ğ“ü‚ê‚é
+    public LaserStarter lazerStarter;//LaserStarterã‚’å…¥ã‚Œã‚‹
     Rigidbody2D rbody;
 
     public static string gameState = "playing";
@@ -41,26 +41,26 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        axisX = Input.GetAxisRaw("Horizontal"); //¶‰E“ü—Í‚ğŠ´’m
-        axisY = Input.GetAxisRaw("Vertical"); //ã‰º“ü—Í‚ğŠ´’m
+        axisX = Input.GetAxisRaw("Horizontal"); //å·¦å³å…¥åŠ›ã‚’æ„ŸçŸ¥
+        axisY = Input.GetAxisRaw("Vertical"); //ä¸Šä¸‹å…¥åŠ›ã‚’æ„ŸçŸ¥
 
         if (Input.GetMouseButtonDown(0))
         {
-            lazerStarter.Click();
+            //lazerStarter.Click();
 
         }
         else if(Input.GetMouseButtonUp(0))
         {
-            lazerStarter.Stop();
+            //lazerStarter.Stop();
         }
 
 
-        // ƒ}ƒEƒX‚Ì•ûŒü‚ÖŒü‚«‚ğ’Ç‚³‚¹‚é
+        // ãƒã‚¦ã‚¹ã®æ–¹å‘ã¸å‘ãã‚’è¿½éšã•ã›ã‚‹
         var pos = Camera.main.WorldToScreenPoint(this.transform.localPosition);
         var rotation = Quaternion.LookRotation(Vector3.forward, Input.mousePosition - pos);
         this.transform.localRotation = rotation;
 
-        //Œü‚«•ÏX
+        //å‘ãå¤‰æ›´
         //if (axisX > 0)
         //{
         //    this.transform.localScale = new Vector2(Scale_X, this.transform.localScale.y);
@@ -81,17 +81,18 @@ public class PlayerController : MonoBehaviour
         }
 
 
-        if (edgeLine.tongueFlag || edgeLine.backFlag)
+        if (edgeLine.stay)
         {
-            rbody.velocity = new Vector2(axisX * speed, axisY * speed); //ˆÚ“®‚Ì”½‰f
+            rbody.velocity = new Vector2(axisX * speed, axisY * speed_quick); //ç§»å‹•ã®åæ˜ 
         }
         else
         {
-            rbody.velocity = new Vector2(axisX * speed_quick, axisY * speed_quick); //ˆÚ“®‚Ì”½‰f
+            rbody.velocity = Vector2.zero;
+            //rbody.velocity = new Vector2(axisX * speed_quick, axisY * speed); //ç§»å‹•ã®åæ˜ 
         }
         
 
-        //if (nowAnime != oldAnime) // ƒAƒjƒ[ƒVƒ‡ƒ“‚Ì•ÏX‚ğ”½‰f(ƒ~ƒX‚ÆƒNƒŠƒAˆÈŠO)
+        //if (nowAnime != oldAnime) // ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å¤‰æ›´ã‚’åæ˜ (ãƒŸã‚¹ã¨ã‚¯ãƒªã‚¢ä»¥å¤–)
         //{
         //    oldAnime = nowAnime;
         //animator.Play(nowAnime);
@@ -110,19 +111,19 @@ public class PlayerController : MonoBehaviour
     {
         if (collider.gameObject.tag == "Goal")
         {
-            Debug.Log("<color=red>ƒS[ƒ‹‚µ‚½</color>");
+            Debug.Log("<color=red>ã‚´ãƒ¼ãƒ«ã—ãŸ</color>");
             Goal();
         }
 
         if (collider.gameObject.tag == "Damage" || collider.gameObject.tag == "Laser")
         {
-            Debug.Log("<color=red>’É‚¢I</color>");
+            Debug.Log("<color=red>ç—›ã„ï¼</color>");
             Miss();
         }
 
         if (collider.gameObject.tag == "Item")
         {
-            Debug.Log("’¼Ú‚Ş‚µ‚á‚Ş‚µ‚á");
+            Debug.Log("ç›´æ¥ã‚€ã—ã‚ƒã‚€ã—ã‚ƒ");
             Item ItemScript = collider.gameObject.GetComponent<Item>();
             score += ItemScript.scoreValue;
             Destroy(collider.gameObject);
@@ -132,7 +133,7 @@ public class PlayerController : MonoBehaviour
 
     public void Goal()
     {
-        //Debug.Log("<color=red>‚Ü‚¶‚ÅƒS[ƒ‹‚µ‚½</color>");
+        //Debug.Log("<color=red>ã¾ã˜ã§ã‚´ãƒ¼ãƒ«ã—ãŸ</color>");
         gameState = "clearStage";
         GameStop();
     }
@@ -140,7 +141,7 @@ public class PlayerController : MonoBehaviour
 
     public void Miss()
     {
-        Debug.Log("<color=red>‚¢‚Á‚Ä‚¦‚¦‚¦‚¦I</color>");
+        Debug.Log("<color=red>ã„ã£ã¦ãˆãˆãˆãˆï¼</color>");
         //gameState = "miss";
         //animator.Play(missAnime);
         //transform.DOLocalMoveY(1, 1f);

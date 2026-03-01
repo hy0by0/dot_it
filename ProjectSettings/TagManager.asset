@@ -7,7 +7,7 @@ TagManager:
   - Item
   - Wall
   - Damage
-  - Laser
+  - Attack
   layers:
   - Default
   - TransparentFX
@@ -17,7 +17,7 @@ TagManager:
   - UI
   - Wall
   - Player
-  - Tongue
+  - Punch
   - 
   - 
   - 

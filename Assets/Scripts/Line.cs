@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -24,23 +24,24 @@ public class Line : MonoBehaviour
     public int getCount = 0;
 
     //Vector3[] positions;
-    private Vector3 currentDirection; //Œ»İ‚ÌL‚Ñ‚Ä‚¢‚­•ûŒü‚ğ•Û‚·‚é‚½‚ß‚ÌƒxƒNƒgƒ‹•Ï”
-    private List<Vector3> linePoints = new List<Vector3>(); //’¸“_À•W‚ÌŠÇ—‚·‚éƒŠƒXƒgBn“_EI“_EÜ‚ê‹È‚ª‚Á‚½“_À•W‚ğƒŠƒXƒg‚ÅŠÇ—
+    private Vector3 currentDirection; //ç¾åœ¨ã®ä¼¸ã³ã¦ã„ãæ–¹å‘ã‚’ä¿æŒã™ã‚‹ãŸã‚ã®ãƒ™ã‚¯ãƒˆãƒ«å¤‰æ•°
+    private List<Vector3> linePoints = new List<Vector3>(); //é ‚ç‚¹åº§æ¨™ã®ç®¡ç†ã™ã‚‹ãƒªã‚¹ãƒˆã€‚å§‹ç‚¹ãƒ»çµ‚ç‚¹ãƒ»æŠ˜ã‚Œæ›²ãŒã£ãŸç‚¹åº§æ¨™ã‚’ãƒªã‚¹ãƒˆã§ç®¡ç†
 
 
-    public bool moving = false; //L‚Ñ‚é‚©‚Ç‚¤‚©‚Ìƒtƒ‰ƒO
-    public bool backFlag = false; //k‚Ş‚©‚Ç‚¤‚©‚Ìƒtƒ‰ƒO
+    public bool moving = false; //ä¼¸ã³ã‚‹ã‹ã©ã†ã‹ã®ãƒ•ãƒ©ã‚°
+    public bool backFlag = false; //ç¸®ã‚€ã‹ã©ã†ã‹ã®ãƒ•ãƒ©ã‚°
+    public bool stayFlag = true; //å¾…æ©Ÿä¸­ã‹ã©ã†ã‹
 
 
     void Start()
     {
-        // LineRendererƒRƒ“ƒ|[ƒlƒ“ƒg‚ğƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ÉƒAƒ^ƒbƒ`‚·‚é
+        // LineRendererã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«ã‚¢ã‚¿ãƒƒãƒã™ã‚‹
         lineRenderer = this.gameObject.GetComponent<LineRenderer>();
         edgeCollider = this.gameObject.GetComponent<EdgeCollider2D>();
         endPos = endPosObj.GetComponent<Transform>();
         edgeLine = endPosObj.GetComponent<EdgeLine>();
 
-        // ‰Šú‰»
+        // åˆæœŸåŒ–
         linePoints.Add(startPos.position);
         linePoints.Add(endPos.position);
 
@@ -48,11 +49,13 @@ public class Line : MonoBehaviour
         UpdateLine();
         canMagnitude = maxMagnitude;
 
+        stayFlag = true;
 
-        // “_‚Ì”‚ğw’è‚·‚é
+
+        // ç‚¹ã®æ•°ã‚’æŒ‡å®šã™ã‚‹
         //lineRenderer.positionCount = positions.Length;
 
-        // ü‚ğˆø‚­êŠ‚ğw’è‚·‚é
+        // ç·šã‚’å¼•ãå ´æ‰€ã‚’æŒ‡å®šã™ã‚‹
         //lineRenderer.SetPositions(positions);
 
     }
@@ -60,62 +63,88 @@ public class Line : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        //ƒNƒŠƒbƒN’†‚Ìƒ}ƒEƒX‚Ö‚Ì•ûŒüƒxƒNƒgƒ‹@currentVector‚ğXV‚³‚¹‚ÄIIII
-        if (Input.GetMouseButton(0))
+        //ã‚¯ãƒªãƒƒã‚¯ä¸­ã®ãƒã‚¦ã‚¹ã¸ã®æ–¹å‘ãƒ™ã‚¯ãƒˆãƒ«ã€€currentVectorã‚’æ›´æ–°ã•ã›ã¦ï¼ï¼ï¼ï¼
+        if (Input.GetMouseButtonDown(0) && !moving && !backFlag)
         {
             moving = true;
             currentDirection = endPos.up;
+            edgeLine.MovePunch(true);
+            stayFlag = false;
 
         }
-        else if(Input.GetMouseButtonUp(0))
-        {
-            moving = false;
-            backFlag = true;
-        }
+        //else if(Input.GetMouseButtonUp(0))
+        //{
+        //    moving = false;
+        //    backFlag = true;
+        //}
 
-        if (moving) //L‚Ñ‚Ä‚¢‚­‚Æ‚«
+        if (moving) //ä¼¸ã³ã¦ã„ãã¨ã
         {
-            int layerMask = 1 << LayerMask.NameToLayer("Wall");
-            RaycastHit2D hit = Physics2D.Raycast(endPos.position, currentDirection, 0.5f, layerMask);
-            Debug.DrawRay(endPos.position, currentDirection * 0.5f, Color.green);
-            if (hit.collider != null)
-            {
+            int layerMask = 1 << LayerMask.NameToLayer("Wall"); //ã“ã“ã§æ„ŸçŸ¥ã—ã¦ã»ã—ã„å¯¾è±¡ãƒ¬ã‚¤ãƒ¤ãƒ¼ç•ªå·ã‚’å–å¾—
+            //RaycastHit2D hit = Physics2D.Raycast(endPos.position, currentDirection, 1.0f, layerMask);
+            //Debug.DrawRay(endPos.position, currentDirection * 1.0f, Color.green);
+            //if (hit.collider != null)
+            //{
                 //Debug.Log(hit.collider.gameObject.name);
+                //linePoints.Insert(linePoints.Count - 1, endPos.position);
+                //Vector2 normal = hit.normal;
+                //Debug.Log(normal);
+                //currentDirection = Vector2.Reflect(currentDirection, normal).normalized;
+                //endPos.up = currentDirection;
+ 
+
+            //}
+
+
+            if (edgeLine.reflectCheck)
+            {
                 linePoints.Insert(linePoints.Count - 1, endPos.position);
-                Vector2 normal = hit.normal;
-                currentDirection = Vector2.Reflect(currentDirection, normal).normalized;
-                endPos.up = currentDirection;
-                //’·‚³‚ÌÅ‘å’l‚Ìc‚è’·‚³‚ğ‚±‚±‚Å”½‰f
+                //é•·ã•ã®æœ€å¤§å€¤ã®æ®‹ã‚Šé•·ã•ã‚’ã“ã“ã§åæ˜ 
                 if (linePoints.Count >= 3)
                 {
                     canMagnitude -= (linePoints[linePoints.Count - 2] - linePoints[linePoints.Count - 3]).magnitude;
                 }
-
+                edgeLine.reflectCheck = false;
             }
 
-            Vector3 newPos = currentDirection * tongueSpeed * Time.deltaTime;
-            endPos.position += new Vector3(newPos.x,newPos.y, 0);
+            //Vector3 newPos = currentDirection * tongueSpeed * Time.deltaTime;
+            //endPos.position += new Vector3(newPos.x,newPos.y, 0);
 
-            //’·‚³§ŒÀ‚Ìˆ—
+            //é•·ã•åˆ¶é™ã®å‡¦ç†
             Vector3 limitPos = endPos.position - linePoints[linePoints.Count - 2];
             if (limitPos.magnitude > canMagnitude)
             {
-                limitPos *= canMagnitude / limitPos.magnitude;
-                endPos.position = limitPos + linePoints[linePoints.Count - 2];
+                //limitPos *= canMagnitude / limitPos.magnitude;
+                //endPos.position = limitPos + linePoints[linePoints.Count - 2];
+                moving = false;
+                edgeLine.MovePunch(false);
+                backFlag = true;
+            }
+
+            if (linePoints.Count > 30)
+            {
+                moving = false;
+                edgeLine.MovePunch(false);
+                backFlag = true;
             }
 
             linePoints[linePoints.Count - 1] = endPos.position;
             UpdateLine();
         }
-        else if (backFlag) //k‚ñ‚Ås‚­‚Æ‚«
+        else if (backFlag) //ç¸®ã‚“ã§è¡Œãã¨ã
         {
-            //‚P‚Â‘O‚Ì’¸“_or‹N“_‚Ö–ß‚Á‚Ä‚¢‚­‚æ‚¤‚É‚·‚éi‚»‚Ì‚Ü‚ÜÄ“xL‚Ñ‚é‚±‚Æ‚à‚Å‚«‚é‚æ‚¤‚É
+            //ï¼‘ã¤å‰ã®é ‚ç‚¹orèµ·ç‚¹ã¸æˆ»ã£ã¦ã„ãã‚ˆã†ã«ã™ã‚‹
+
+            if (linePoints.Count == 2)
+            {
+                endPos.up = (endPos.position - startPos.position).normalized;
+            }
 
             float distance = Vector2.Distance(endPos.position, linePoints[linePoints.Count - 2]);
             if (distance < 0.5f)
             {
                 endPos.position = linePoints[linePoints.Count - 2];              
-                if (linePoints.Count > 2) //”½Ë‚ª‚PŒÂ‚Å‚àc‚Á‚Ä‚¢‚é‚Æ‚«
+                if (linePoints.Count > 2) //åå°„ãŒï¼‘å€‹ã§ã‚‚æ®‹ã£ã¦ã„ã‚‹ã¨ã
                 {
                     endPos.up = (endPos.position - linePoints[linePoints.Count - 3]).normalized;
                     canMagnitude += (linePoints[linePoints.Count - 2] - linePoints[linePoints.Count - 3]).magnitude;
@@ -123,16 +152,16 @@ public class Line : MonoBehaviour
                 }
                 else
                 {
-                    Debug.Log("–ß‚Á‚½I");
+                    Debug.Log("æˆ»ã£ãŸï¼");
                     backFlag = false;
-                    edgeLine.backFlag = false;
+                    edgeLine.ResetState();
                 }
             }
             else if(distance >= 20.0f)
             {
-                Debug.Log("ˆÙí’l‚Ü‚Å—£‚ê‚Ä‚¢‚Ü‚·");
+                Debug.Log("ç•°å¸¸å€¤ã¾ã§é›¢ã‚Œã¦ã„ã¾ã™");
                 endPos.position = linePoints[linePoints.Count - 2];
-                if (linePoints.Count > 2) //”½Ë‚ª‚PŒÂ‚Å‚àc‚Á‚Ä‚¢‚é‚Æ‚«
+                if (linePoints.Count > 2) //åå°„ãŒï¼‘å€‹ã§ã‚‚æ®‹ã£ã¦ã„ã‚‹ã¨ã
                 {
                     endPos.up = (endPos.position - linePoints[linePoints.Count - 3]).normalized;
                     canMagnitude += (linePoints[linePoints.Count - 2] - linePoints[linePoints.Count - 3]).magnitude;
@@ -140,22 +169,24 @@ public class Line : MonoBehaviour
                 }
                 else
                 {
-                    Debug.Log("‹Ù‹}‚Å–ß‚è‚Ü‚·");
+                    Debug.Log("ç·Šæ€¥ã§æˆ»ã‚Šã¾ã™");
                     backFlag = false;
-                    edgeLine.backFlag = false;
                 }
             }
         }
-        else //‹N“_‚É–ß‚Á‚½‚Æ‚«AL‚Î‚µ‚Ä‚¢‚È‚¢‚Æ‚«
+        else //èµ·ç‚¹ã«æˆ»ã£ãŸã¨ãã€ä¼¸ã°ã—ã¦ã„ãªã„ã¨ã
         {
             //endPos.position = startPos.position;
             currentDirection = (endPos.position - startPos.position).normalized;
             canMagnitude = maxMagnitude;
+            edgeLine.ResetState();
+            stayFlag = true;
+            //edgeLine.ResetState();
 
-            //‚Æ‚Î‚µ‚Ä–ß‚Á‚½ê‡
+            //ã¨ã°ã—ã¦æˆ»ã£ãŸå ´åˆ
             if (linePoints.Count > 2)
             {
-                Debug.Log("‚Æ‚Î‚µ‚Ä–ß‚Á‚Ä‚Ü‚·");
+                Debug.Log("ã¨ã°ã—ã¦æˆ»ã£ã¦ã¾ã™");
                 for (int i = linePoints.Count; i > 2; i--)
                 {
                     linePoints.RemoveAt(linePoints.Count - 2);
@@ -174,13 +205,13 @@ public class Line : MonoBehaviour
     {
         if (collision.gameObject.tag == "Damage")
         {
-            Debug.Log("ƒ~ƒX");
+            Debug.Log("ãƒŸã‚¹");
             Destroy(collision.gameObject);
         }
         else if (collision.gameObject.tag == "Item")
         {
-            Debug.Log("‚¤‚Ü‚·‚¬‚é");
-            //float score += collision.gameObject.Item().score;//ƒAƒCƒeƒ€‚ÌƒXƒRƒA‚ğó‚¯æ‚é‚æ‚¤‚É‚·‚é
+            Debug.Log("ã†ã¾ã™ãã‚‹");
+            //float score += collision.gameObject.Item().score;//ã‚¢ã‚¤ãƒ†ãƒ ã®ã‚¹ã‚³ã‚¢ã‚’å—ã‘å–ã‚‹ã‚ˆã†ã«ã™ã‚‹
             Item ItemScript = collision.gameObject.GetComponent<Item>();
             getCount += 1;
             tongueScore += ItemScript.scoreValue;
@@ -188,21 +219,21 @@ public class Line : MonoBehaviour
         }
     }
 
-    //‚±‚±‚ÅALinRenderer‚ÆedgeCollider‚Ì•Ï‰»‚ğ”½‰f‚³‚¹‚Ä‚¢‚é
+    //ã“ã“ã§ã€LinRendererã¨edgeColliderã®å¤‰åŒ–ã‚’åæ˜ ã•ã›ã¦ã„ã‚‹
     void UpdateLine()
     {
-        //ü‚Ì’¸“_‚Ì”‚ğ”½‰f‚³‚¹‚é
+        //ç·šã®é ‚ç‚¹ã®æ•°ã‚’åæ˜ ã•ã›ã‚‹
         lineRenderer.positionCount = linePoints.Count; 
-        //ToArrayƒƒ\ƒbƒh‚ÅAƒŠƒXƒg‚©‚ç”z—ñ‚Ö•ÏŠ·‚³‚¹‚½ã‚Åˆø”‚Æ‚µ‚Ä—^‚¦‚Ä‚¢‚éB‚±‚±‚ÅLineRender‚Ì’¸“_‚ÌÀ•W‚ğ”½‰f‚³‚¹‚Ä‚¢‚é
+        //ToArrayãƒ¡ã‚½ãƒƒãƒ‰ã§ã€ãƒªã‚¹ãƒˆã‹ã‚‰é…åˆ—ã¸å¤‰æ›ã•ã›ãŸä¸Šã§å¼•æ•°ã¨ã—ã¦ä¸ãˆã¦ã„ã‚‹ã€‚ã“ã“ã§LineRenderã®é ‚ç‚¹ã®åº§æ¨™ã‚’åæ˜ ã•ã›ã¦ã„ã‚‹
         lineRenderer.SetPositions(linePoints.ToArray()); 
 
-        // EdgeCollider ‚Ì‚½‚ß‚É Vector2 ‚É•ÏŠ·
+        // EdgeCollider ã®ãŸã‚ã« Vector2 ã«å¤‰æ›
         List<Vector2> edgePoints = new List<Vector2>();
         foreach (var point in linePoints)
         {
             edgePoints.Add(new Vector2(point.x, point.y));
         }
-        //‚±‚±‚ÅedgeCollider‚Ì’¸“_‚ÌÀ•W‚ğ”½‰f‚³‚¹‚Ä‚¢‚é
+        //ã“ã“ã§edgeColliderã®é ‚ç‚¹ã®åº§æ¨™ã‚’åæ˜ ã•ã›ã¦ã„ã‚‹
         edgeCollider.SetPoints(edgePoints);
 
     }
